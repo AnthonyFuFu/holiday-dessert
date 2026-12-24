@@ -48,38 +48,19 @@ jobs:
 
           du -sh "$SITE_DIR"
 
-      # PR 只驗證能建置，push 到 master 才上傳並部署
-      - name: Upload Pages artifact
-        if: github.event_name == 'push'
-        uses: actions/upload-pages-artifact@v5
+      # GitHub Pages 暫時停用：只保留打包結果，可在 Actions 頁面下載 dist（保存 7 天）
+      # 要恢復部署時，把這步改回 actions/upload-pages-artifact@v5（path: dist），並加回 deploy job
+      - name: Upload dist
+        uses: actions/upload-artifact@v4
         with:
-          path: dist
+          name: dist
+          path: dist/
+          retention-days: 7
 
-  deploy:
-    needs: build
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-
-    permissions:
-      pages: write
-      id-token: write
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Configure Pages
-        uses: actions/configure-pages@v6
-
-      - name: Deploy Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
-
-  # 部署成功後打上自定義版本 Git tag，規則與 holidayDessert 相同（master → 1.0.N）
-  # 前端部署到 GitHub Pages，不建置 Docker image
+  # 建置成功後打上自定義版本 Git tag，規則與 holidayDessert 相同（master → 1.0.N）
+  # GitHub Pages 暫時停用（恢復時把 needs 改回 deploy）；前端不建置 Docker image
   release:
-    needs: deploy
+    needs: build
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
 
