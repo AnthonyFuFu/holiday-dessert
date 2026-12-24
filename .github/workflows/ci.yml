@@ -57,7 +57,7 @@ jobs:
           path: dist/
           retention-days: 7
 
-  # 建置成功後打上自定義版本 Git tag，規則與 holidayDessert 相同（master → 1.0.N）
+  # 建置成功後打上自定義版本 Git tag，規則與 HolidayDessert 相同（master → 1.0.N）
   # GitHub Pages 暫時停用（恢復時把 needs 改回 deploy）；前端不建置 Docker image
   release:
     needs: build

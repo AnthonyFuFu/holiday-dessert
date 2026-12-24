@@ -12,7 +12,7 @@
 [![Sass](https://img.shields.io/badge/Sass-CC6699?logo=sass&logoColor=white)](https://sass-lang.com/)
 [![CI](https://img.shields.io/badge/GitHub%20Actions-CI-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
 
-🔗 後端專案：[holidayDessert](https://github.com/AnthonyFuFu/holidayDessert)
+🔗 後端專案：[HolidayDessert](https://github.com/AnthonyFuFu/HolidayDessert)
 
 [專案簡介](#-專案簡介) ・
 [技術棧](#-技術棧) ・
@@ -28,7 +28,7 @@
 
 ## 📖 專案簡介
 
-HolidayDessert Vue 是 [holidayDessert](https://github.com/AnthonyFuFu/holidayDessert) 前台的 Vue 3 單頁應用版本（SPA），與後端分開部署：
+HolidayDessert Vue 是 [HolidayDessert](https://github.com/AnthonyFuFu/HolidayDessert) 前台的 Vue 3 單頁應用版本（SPA），與後端分開部署：
 
 - 🖥️ **前端**：本專案，開發伺服器跑在 `8081` 埠
 - ⚙️ **後端**：Spring Boot，跑在 `8080` 埠，提供 REST API、Google OAuth2 登入與 WebSocket 聊天室
@@ -98,7 +98,7 @@ src/
 
 - Node.js 16 以上
 - npm
-- 已啟動的 [holidayDessert](https://github.com/AnthonyFuFu/holidayDessert) 後端（`http://localhost:8080`）
+- 已啟動的 [HolidayDessert](https://github.com/AnthonyFuFu/HolidayDessert) 後端（`http://localhost:8080`）
 
 ---
 
@@ -169,7 +169,7 @@ npm install -g @vue/cli
 npm uninstall -g @vue/cli
 
 # 建立新專案
-vue create holiday_dessert
+vue create holiday-dessert
 ```
 
 </details>
