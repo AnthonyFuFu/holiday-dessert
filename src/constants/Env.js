@@ -3,42 +3,40 @@ export const BACKEND_URL = 'http://localhost:8080'
 
 // // 商品圖片資料夾前綴
 // export const PRODUCT_IMAGE_PREFIX =
-//   `${BACKEND_BASE_URL}/holidayDessert/admin/upload/images/productPic/`
+//   `${BACKEND_BASE_URL}/admin/upload/images/productPic/`
 
 // // 前台靜態圖片（如果還有用到）
 // export const FRONT_IMAGE_PREFIX =
-//   `${BACKEND_BASE_URL}/holidayDessert/front/images/`
-
-const BASE_PATH = '/holidayDessert'
+//   `${BACKEND_BASE_URL}/front/images/`
 
 export const API_PATHS = {
   // ===== 首頁相關 =====
-  MAIN_PRODUCT_LIST:         `${BASE_PATH}/getMainProductList`,
-  POPULAR_LIST:              `${BASE_PATH}/getPopularList`,
-  NEW_ARRIVAL_LIST:          `${BASE_PATH}/getNewArrivalList`,
-  COMMENT_LIST:              `${BASE_PATH}/getCommentList`,
-  NEW_LIST:                  `${BASE_PATH}/getNewList`,
-  SEND_FORM:                 `${BASE_PATH}/form/sendForm`,
+  MAIN_PRODUCT_LIST:         '/getMainProductList',
+  POPULAR_LIST:              '/getPopularList',
+  NEW_ARRIVAL_LIST:          '/getNewArrivalList',
+  COMMENT_LIST:              '/getCommentList',
+  NEW_LIST:                  '/getNewList',
+  SEND_FORM:                 '/form/sendForm',
 
   // ===== 會員相關 =====
-  LOGOUT:                    `${BASE_PATH}/front/logout`,
-  LOGIN:                     `${BASE_PATH}/front/login`,
-  GOOGLE_LOGIN:              `${BASE_PATH}/front/google/login`,
+  LOGOUT:                    '/front/logout',
+  LOGIN:                     '/front/login',
+  GOOGLE_LOGIN:              '/front/google/login',
 
   // ===== 註冊相關 =====
-  REGISTER:                  `${BASE_PATH}/member/register`,
-  CHECK_MEMBER_ACCOUNT_EMAIL:`${BASE_PATH}/member/checkMemberAccountEmail`,
+  REGISTER:                  '/member/register',
+  CHECK_MEMBER_ACCOUNT_EMAIL:'/member/checkMemberAccountEmail',
 
   // ===== 重新寄送驗證信 =====
-  RESEND_EMAIL:              `${BASE_PATH}/member/reSendEmail`,
+  RESEND_EMAIL:              '/member/reSendEmail',
 
   // ===== 聊天室相關 =====
-  CHAT_ROOM:                 `${BASE_PATH}/getChatRoom`,
-  GET_MESSAGE_BY_MEM:        `${BASE_PATH}/getMessageByMem`,
+  CHAT_ROOM:                 '/getChatRoom',
+  GET_MESSAGE_BY_MEM:        '/getMessageByMem',
 
   // ===== WebSocket =====
   SEND:                      '/app/chat/',
-  END_POINT:                 `${BASE_PATH}/ws-chat`,
+  END_POINT:                 '/ws-chat',
   SUBSCRIBE:                 '/topic/chat/',
   ERRORS:                    '/user/queue/errors',
 };

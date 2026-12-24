@@ -13,12 +13,11 @@ module.exports = {
         port: 8081, // Default port or change to your preferred port
         open: true, // Automatically open the browser
         // proxy: {
-        //     '/holidayDessert': {
+        //     '^/(get[A-Z]|form/|front/|ws-chat)': {
         //       target: 'http://localhost:8080',
         //       changeOrigin: true,
         //       ws: true,
-        //       secure: false,
-        //       pathRewrite: { '^/holidayDessert': '' }
+        //       secure: false
         //     }
         // }
 

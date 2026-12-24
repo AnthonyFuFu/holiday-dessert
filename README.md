@@ -85,7 +85,7 @@ src/
 │   └── routes-url.js    # 前端路由路徑常數
 ├── css/                 # 各頁面樣式
 ├── layouts/             # MainLayout（前台）、MemberLayout（會員頁）
-├── router/              # Vue Router 設定（base: /holidayDessert）
+├── router/              # Vue Router 設定（base: /）
 ├── service/             # 依功能組合 API 網址（Index、Register、Verification、ChatRoom）
 ├── store/               # Vuex
 ├── utils/               # 通知（SweetAlert）、表單驗證、localStorage 工具
@@ -107,9 +107,9 @@ src/
 | 設定 | 位置 | 預設值 |
 | --- | --- | --- |
 | 後端位址 | [src/constants/Env.js](src/constants/Env.js) 的 `BACKEND_URL` | `http://localhost:8080` |
-| API 路徑 | [src/constants/Env.js](src/constants/Env.js) 的 `API_PATHS` | `/holidayDessert/...` |
+| API 路徑 | [src/constants/Env.js](src/constants/Env.js) 的 `API_PATHS` | `/getMainProductList` 等，直接從根目錄開始 |
 | 開發伺服器埠號 | [vue.config.js](vue.config.js) 的 `devServer.port` | `8081` |
-| 路由前綴 | [src/router/index.js](src/router/index.js) 的 `createWebHistory` | `/holidayDessert` |
+| 路由前綴 | [src/router/index.js](src/router/index.js) 的 `createWebHistory` | `/` |
 
 > 若更換前端網域或埠號，後端 `AllowedOrigin` 也需加入新的來源，否則會被 CORS / WebSocket 擋下。
 
@@ -133,7 +133,7 @@ npm run serve
 npm run build
 ```
 
-打包結果輸出至 `dist/`，部署時需設定伺服器將 `/holidayDessert/*` 的請求導回 `index.html`（History 模式）。
+打包結果輸出至 `dist/`，部署時需設定伺服器將所有找不到檔案的請求導回 `index.html`（History 模式）。
 
 [GitHub Actions](.github/workflows/ci.yml) 會在 `master` 分支 push 或 PR 時自動執行：
 
@@ -147,9 +147,9 @@ npm run build
 
 | 頁面 | 網址 |
 | --- | --- |
-| 🏠 首頁 | http://localhost:8081/holidayDessert/index |
-| 🔑 會員登入 | http://localhost:8081/holidayDessert/member/login |
-| 📝 會員註冊 | http://localhost:8081/holidayDessert/member/register |
+| 🏠 首頁 | http://localhost:8081/index |
+| 🔑 會員登入 | http://localhost:8081/member/login |
+| 📝 會員註冊 | http://localhost:8081/member/register |
 
 ---
 

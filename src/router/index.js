@@ -57,8 +57,8 @@ const routes = [
 
 const router = createRouter({
     // history: createWebHistory(process.env.BASE_URL),
-    // CI 部署 GitHub Pages 時由 VUE_APP_ROUTER_BASE 指定子路徑；本機維持 /holidayDessert
-    history: createWebHistory(process.env.VUE_APP_ROUTER_BASE || '/holidayDessert'),
+    // CI 部署 GitHub Pages 時由 VUE_APP_ROUTER_BASE 指定子路徑；本機與正式環境為根目錄 /
+    history: createWebHistory(process.env.VUE_APP_ROUTER_BASE || '/'),
     routes
 })
 

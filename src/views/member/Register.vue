@@ -171,7 +171,7 @@ export default {
 							if (response.data.STATUS == "F") {
 								warning(response.data.MSG);
 							} else {
-								$(location).attr("href", "/holidayDessert/member/verification");
+								$(location).attr("href", "/member/verification");
 							}
 						})
 						.catch(error => {
