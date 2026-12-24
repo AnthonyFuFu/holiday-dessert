@@ -1,6 +1,9 @@
 const fs = require('fs')
 
 module.exports = {
+    // CI 部署 GitHub Pages 時（GITHUB_PAGES=true）靜態檔放在 /<repo>/ 子路徑；本機維持預設 '/'
+    publicPath: process.env.GITHUB_PAGES === 'true' ? process.env.VUE_APP_ROUTER_BASE : '/',
+
     devServer: {
 
         // 測試機

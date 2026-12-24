@@ -6,11 +6,12 @@ on:
   pull_request:
     branches: [ "master" ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
 
     steps:
       - name: Checkout code
@@ -26,13 +27,151 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
+      # GitHub Pages 網址在 /<repo>/ 子路徑下，靜態檔與 router 都要改用這個路徑
+      - name: Build GitHub Pages site
         run: npm run build
+        env:
+          GITHUB_PAGES: "true"
+          VUE_APP_ROUTER_BASE: /${{ github.event.repository.name }}/
 
-      # 保留打包結果，可在 Actions 頁面下載 dist（保存 7 天）
-      - name: Upload dist
-        uses: actions/upload-artifact@v4
+      - name: Prepare and check site
+        run: |
+          set -eux
+
+          SITE_DIR="dist"
+
+          find "$SITE_DIR" -maxdepth 3 -type f | sort
+          test -f "$SITE_DIR/index.html"
+
+          # router 使用 history 模式，提供 GitHub Pages 的路由 fallback
+          cp "$SITE_DIR/index.html" "$SITE_DIR/404.html"
+
+          du -sh "$SITE_DIR"
+
+      # PR 只驗證能建置，push 到 master 才上傳並部署
+      - name: Upload Pages artifact
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
         with:
-          name: dist
-          path: dist/
-          retention-days: 7
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  # 部署成功後打上自定義版本 Git tag，規則與 holidayDessert 相同（master → 1.0.N）
+  # 前端部署到 GitHub Pages，不建置 Docker image
+  release:
+    needs: deploy
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code and tags
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Calculate release tag
+        id: version
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          case "${GITHUB_REF_NAME}" in
+            master)
+              tag_prefix=""
+              pattern="1.0.*"
+              ;;
+            pre-production)
+              tag_prefix="qas."
+              pattern="qas.1.0.*"
+              ;;
+            production)
+              tag_prefix="prd."
+              pattern="prd.1.0.*"
+              ;;
+            *)
+              echo "Unsupported branch: ${GITHUB_REF_NAME}"
+              exit 1
+              ;;
+          esac
+
+          git fetch origin --tags --force
+
+          # 同一個 commit 重跑時，沿用已建立的同環境 tag。
+          existing=$(git tag --list "$pattern" --points-at "$GITHUB_SHA" --sort=-version:refname | head -n 1)
+
+          if [[ -n "$existing" ]]; then
+            tag="$existing"
+          else
+            latest=$(git tag --list "$pattern" --sort=-version:refname | head -n 1)
+
+            if [[ -z "$latest" ]]; then
+              patch=0
+            else
+              patch="${latest##*.}"
+
+              if ! [[ "$patch" =~ ^[0-9]+$ ]]; then
+                echo "Latest tag has an invalid version number: $latest"
+                exit 1
+              fi
+            fi
+
+            next_patch=$((patch + 1))
+            tag="${tag_prefix}1.0.${next_patch}"
+          fi
+
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Docker image and Git tag will use: $tag"
+
+      - name: Create and push matching Git tag
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          tag="${{ steps.version.outputs.tag }}"
+
+          if [[ -z "$tag" ]]; then
+            echo "No version tag was calculated."
+            exit 1
+          fi
+
+          # 若同名 Git tag 已存在，確認它是否指向目前 commit。
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            tagged_sha=$(git rev-list -n 1 "$tag")
+
+            if [[ "$tagged_sha" == "$GITHUB_SHA" ]]; then
+              echo "Git tag $tag already exists on this commit."
+              exit 0
+            fi
+
+            echo "Git tag $tag already exists on another commit."
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git tag -a "$tag" "$GITHUB_SHA" -m "$tag"
+          git push origin "$tag"
+
+          echo "Created Git tag: $tag"
