@@ -9,20 +9,20 @@
                 <div class="login-input">
                     <div class="name-block">
                         <div>姓名</div>
-                        <input v-model="memName" type="text" placeholder="請輸入姓名" maxlength="30" ref="memName">
+                        <input v-model="form.memName" type="text" placeholder="請輸入姓名" maxlength="30" ref="memName">
                     </div>
                     <div class="phone-block">
                         <div>電話</div>
-                        <input v-model="memPhone" type="tel" placeholder="請輸入電話號碼" maxlength="20" ref="memPhone">
+                        <input v-model="form.memPhone" type="tel" placeholder="請輸入電話號碼" maxlength="20" ref="memPhone">
                     </div>
 
                     <div class="email-block">
-                        <div>帳號</div>
-                        <input v-model="memEmail" @change="checkEmailExist" type="email" placeholder="請輸入Email帳號" maxlength="30" autocomplete="username" ref="memEmail">
+                        <div>帳號<span v-if="emailTip" class="email-tip" :class="{ ok: emailTip.ok }">{{ emailTip.text }}</span></div>
+                        <input v-model="form.memEmail" @change="checkEmail" type="email" placeholder="請輸入Email帳號" maxlength="30" autocomplete="username" ref="memEmail">
                     </div>
                     <div class="pwd-block">
                         <div>密碼</div>
-                        <input v-model="memPassword" :type="passwordType" type="password" placeholder="請輸入密碼" maxlength="25" autocomplete="current-password" ref="memPassword">
+                        <input v-model="form.memPassword" :type="passwordType" placeholder="請輸入密碼" maxlength="25" autocomplete="current-password" ref="memPassword">
                         <span class="material-icons vision" @mousedown="passwordVision(true)" @mouseup="passwordVision(false)" @mouseleave="passwordVision(false)">visibility_off</span>
                     </div>
                     <div class="agree-block">
@@ -51,145 +51,83 @@
 </template>
 
 <script>
-import { isCellphone, isEmail } from '@/utils/regex';
-import { warning } from '@/utils/notification';
-import { registerService } from '@/service/RegisterService'
+import { memberService } from '@/service/MemberService'
+import { go } from '@/store/site'
+import { warning } from '@/utils/notification'
+import { isEmail } from '@/utils/regex'
+import { emailRules, phoneRules, validate } from '@/utils/validate'
 import '@/assets/plugins/sweetalert/sweetalert.css'
 import '@/assets/plugins/sweetalert/sweetalert.min.js'
 import '@/css/login.css'
 
-export default {
-	name: 'register',
-	data() {
-		return {
-			// model 屬性
-			memName: '',
-			memEmail: '',
-			memPassword: '',
-			memPhone: '',
-			// 其他屬性
-      		passwordType: 'password',
-      		agreePolicy: false
-		};
-	},
-	methods: {
-		checkEmailExist() {
-			return new Promise((resolve, reject) => {
-				axios.post(registerService.checkMemberAccountEmail(), {
-					memEmail: this.memEmail
-				})
-				.then(response => {
-					let status = response.data.STATUS;
-					let msg = response.data.MSG;
-					if (isEmail(this.memEmail)) {
-						if (status == "F") {
-							this.cleanEmailTip();
-							$('.email-block div').append("<span id='emailTip' style='color:red; font-size: smaller;text-align: center;margin:20px'>" + msg + "</span>");
-							resolve({ status: "F"});
-						} else if (status == "T") {
-							this.cleanEmailTip();
-							$('.email-block div').append("<span id='emailTip' style='color:green; font-size: smaller;text-align: center;margin:20px'>" + msg + "</span>");
-							resolve({ status: "T"});
-						}
-					} else {
-						this.cleanEmailTip();
-						$('.email-block div').append("<span id='emailTip' style='color:red; font-size: smaller;text-align: center;margin:20px'>email不符合格式</span>");
-						resolve({ status: "F"});
-					}
-				})
-				.catch(error => {
-					console.log(error);
-					warning("執行失敗");
-					reject(error);
-				});
-			});
-		},
-		cleanEmailTip() {
-			if ($("#emailTip") != null) {
-				$("#emailTip").remove();
-			}
-		},
-		checkForm() {
-			//驗證資料
-			if (this.memName == null || this.memName == '') {
-				warning("請輸入中文姓名");
-				this.$refs.memName.focus();
-				return false;
-			} else if (this.memPhone == null || this.memPhone == '') {
-				warning("請輸入行動電話");
-				this.$refs.memPhone.focus();
-				return false;
-			} else if (!isCellphone(this.memPhone)) {
-				warning("行動電話格式不正確，請確認行動電話號碼");
-				this.$refs.memPhone.focus();
-				return false;
-			} else if (this.memEmail == null || this.memEmail == '') {
-				warning("請輸入電子信箱");
-				this.$refs.memEmail.focus();
-				return false;
-			} else if (!isEmail(this.memEmail)) {
-				warning("電子信箱格式錯誤,請確認妳的電子信箱是不是合法的");
-				this.$refs.memEmail.focus();
-				return false;
-			} else if (this.memPassword == null || this.memPassword == '') {
-				warning("請輸入密碼");
-				this.$refs.memPassword.focus();
-				return false;
-			} else if (this.memPassword.length < 6) {
-				warning("密碼必須大於6碼");
-				this.$refs.memPassword.focus();
-				return false;
-			} else if (!this.agreePolicy) {
-				warning("請勾選已閱讀會員權利說明");
-				this.$refs.agreePolicy.focus();
-				return false;
-			}
-			return true;
-		},
-		register() {
-			this.checkEmailExist().then(result => {
-				if (result.status === "T") {
-					if (this.checkForm()) {
-						axios.post(registerService.register(), {
-							memName: this.memName,
-							memPhone: this.memPhone,
-							memEmail: this.memEmail,
-							memPassword: this.memPassword
-						})
-						.then(response => {
-							if (response.data.STATUS == "F") {
-								warning(response.data.MSG);
-							} else {
-								$(location).attr("href", "/member/verification");
-							}
-						})
-						.catch(error => {
-							console.log(error);
-							warning("執行失敗");
-						});
-					}
-				} else {
-					if (this.checkForm()) {
-						warning("此email已經註冊,請選擇其他email");
-					}
-				}
-			});
-		},
-		googleLogin() {
-			window.location.href = registerService.googleLogin();
-		},
-		passwordVision(isMouseDown){
-			// 切換密碼可視性
-			if (isMouseDown) {
-				this.passwordType = 'text';
-			} else {
-				this.passwordType = 'password';
-			}
-		},
-		toggleAgree(){
-			this.agreePolicy = !this.agreePolicy;
-		},
-	}
-}
+const PASSWORD_MIN_LENGTH = 6
 
+export default {
+    name: 'Register',
+    data() {
+        return {
+            form: { memName: '', memPhone: '', memEmail: '', memPassword: '' },
+            agreePolicy: false,
+            emailTip: null,      // { text, ok }，信箱能不能使用
+            passwordType: 'password',
+            busy: false
+        }
+    },
+    methods: {
+        async checkEmail() {
+            if (!isEmail(this.form.memEmail)) {
+                this.emailTip = { text: 'email不符合格式', ok: false }
+                return
+            }
+            try {
+                const { STATUS, MSG } = await memberService.checkEmail(this.form.memEmail)
+                this.emailTip = { text: MSG, ok: STATUS === 'T' }
+            } catch (error) {
+                this.emailTip = { text: '執行失敗，請稍後再試', ok: false }
+            }
+        },
+        checkForm() {
+            const { memName, memPhone, memEmail, memPassword } = this.form
+            return validate(this, [
+                { field: 'memName', valid: memName, message: '請輸入中文姓名' },
+                ...phoneRules('memPhone', memPhone),
+                ...emailRules('memEmail', memEmail),
+                { field: 'memPassword', valid: memPassword, message: '請輸入密碼' },
+                { field: 'memPassword', valid: memPassword.length >= PASSWORD_MIN_LENGTH, message: `密碼至少要 ${PASSWORD_MIN_LENGTH} 碼` },
+                { field: 'agreePolicy', valid: this.agreePolicy, message: '請勾選已閱讀會員權利說明' }
+            ])
+        },
+        async register() {
+            if (this.busy || !this.checkForm()) return
+            this.busy = true
+            await this.checkEmail()
+            if (this.emailTip.ok) {
+                await this.submit()
+            } else {
+                warning(this.emailTip.text)
+            }
+            this.busy = false
+        },
+        async submit() {
+            try {
+                const { STATUS, MSG } = await memberService.register(this.form)
+                if (STATUS === 'T') {
+                    go('/member/verification')
+                } else {
+                    warning(MSG)
+                }
+            } catch (error) {
+                warning('執行失敗，請稍後再試')
+            }
+        },
+        googleLogin: memberService.googleLogin,
+        // 按住時顯示密碼
+        passwordVision(visible) {
+            this.passwordType = visible ? 'text' : 'password'
+        },
+        toggleAgree() {
+            this.agreePolicy = !this.agreePolicy
+        }
+    }
+}
 </script>

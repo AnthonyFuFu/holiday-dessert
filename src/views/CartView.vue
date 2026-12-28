@@ -34,6 +34,12 @@
             </section>
             <form class="hs-card hs-form" @submit.prevent="checkout">
                 <h2>收件資料</h2>
+                <label v-if="recipients.length"><span>常用收貨資訊</span>
+                    <select v-model="recipientId" @change="useRecipient">
+                        <option :value="null">自行填寫</option>
+                        <option v-for="item in recipients" :key="item.id" :value="item.id">{{ item.name }}（{{ item.delivery === 1 ? '宅配' : '超商' }}：{{ item.address }}）</option>
+                    </select>
+                </label>
                 <label><span>收件人</span><input v-model="form.recipient" type="text" maxlength="20" autocomplete="name" required></label>
                 <label><span>聯絡電話</span><input v-model="form.phone" type="tel" maxlength="20" autocomplete="tel" required></label>
                 <fieldset>
@@ -74,6 +80,8 @@ export default {
         return {
             site,
             coupons: [],
+            recipients: [],
+            recipientId: null,
             form: { recipient: '', phone: '', delivery: 1, address: '', store: '', note: '', couponId: null },
             busy: false,
             orderId: null
@@ -98,6 +106,7 @@ export default {
                 this.form.phone = this.form.phone || member.memPhone || ''
                 this.form.address = this.form.address || member.memAddress || ''
                 this.loadCoupons()
+                this.loadRecipients()
             }
         }
     },
@@ -110,6 +119,20 @@ export default {
             } catch (error) {
                 toast(error.message, true)
             }
+        },
+        async loadRecipients() {
+            try {
+                this.recipients = await api(API_PATHS.RECIPIENTS)
+            } catch (error) {
+                toast(error.message, true)
+            }
+        },
+        /** 把選到的常用收貨資訊填進表單 */
+        useRecipient() {
+            const recipient = this.recipients.find(item => item.id === this.recipientId)
+            if (!recipient) return
+            const { name, phone, delivery, address } = recipient
+            Object.assign(this.form, { recipient: name, phone, delivery, [delivery === 1 ? 'address' : 'store']: address })
         },
         async save(path, data) {
             this.busy = true

@@ -20,7 +20,7 @@
 							@mouseup="passwordVision(false)" @mouseleave="passwordVision(false)">visibility_off</span>
 					</div>
 					<div>
-						<span><a href="./forget-password">忘記密碼？</a></span>
+						<span><router-link to="/member/forget-password">忘記密碼？</router-link></span>
 						<span class="separator"></span>
 						<span><a href="./register">前往註冊<span
 									class="material-symbols-outlined">arrow_circle_right</span></a></span>
@@ -45,48 +45,41 @@
 </template>
 
 <script>
-import { indexService } from '@/service/IndexService'
-import { warning } from '@/utils/notification';
-import { go, loadSite, nextPath } from '@/store/site';
+import { memberService } from '@/service/MemberService'
+import { go, loadSite, nextPath } from '@/store/site'
+import { warning } from '@/utils/notification'
 import '@/assets/plugins/sweetalert/sweetalert.css'
 import '@/assets/plugins/sweetalert/sweetalert.min.js'
 import '@/css/login.css'
 
 export default {
-	name: 'login',
-	data() {
-		return {
-			memEmail: '',
-			memPassword: '',
-			passwordType: 'password'
-		};
-	},
-	methods: {
-		login() {
-			axios.post(indexService.login(), {
-				memEmail: this.memEmail,
-				memPassword: this.memPassword
-			})
-				.then(async response => {
-					if (response.data.STATUS == "N") {
-						warning(response.data.MSG);
-					} else {
-						await loadSite();
-						go(nextPath());
-					}
-				})
-				.catch(error => {
-					console.log(error);
-					warning("執行失敗");
-				});
-		},
-		googleLogin() {
-			window.location.href = indexService.googleLogin();
-		},
-		passwordVision(isMouseDown) {
-			// 切換密碼可視性
-			this.passwordType = isMouseDown ? 'text' : 'password';
-		}
-	}
+    name: 'Login',
+    data() {
+        return {
+            memEmail: '',
+            memPassword: '',
+            passwordType: 'password'
+        }
+    },
+    methods: {
+        async login() {
+            try {
+                const { STATUS, MSG } = await memberService.login(this.memEmail, this.memPassword)
+                if (STATUS === 'Y') {
+                    await loadSite()
+                    go(nextPath())
+                } else {
+                    warning(MSG)
+                }
+            } catch (error) {
+                warning('執行失敗，請稍後再試')
+            }
+        },
+        googleLogin: memberService.googleLogin,
+        // 按住時顯示密碼
+        passwordVision(visible) {
+            this.passwordType = visible ? 'text' : 'password'
+        }
+    }
 }
 </script>

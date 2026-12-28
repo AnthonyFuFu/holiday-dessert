@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import MemberLayout from '@/layouts/MemberLayout.vue'
 import MainLayout from '@/layouts/MainLayout.vue'
 import ROUTE_URL from '@/constants/routes-url';
+import { applySeo } from '@/utils/seo'
 
 const routes = [
     {
@@ -76,6 +77,18 @@ const routes = [
                     import ('@/views/member/VerificationSuccess.vue')
             },
             {
+                path: ROUTE_URL.FORGET_PASSWORD,
+                name: 'forgetPassword',
+                component: () =>
+                    import ('@/views/member/ForgetPassword.vue')
+            },
+            {
+                path: ROUTE_URL.RESET_PASSWORD,
+                name: 'resetPassword',
+                component: () =>
+                    import ('@/views/member/ResetPassword.vue')
+            },
+            {
                 path: ROUTE_URL.CENTER,
                 name: 'center',
                 component: () =>
@@ -111,5 +124,7 @@ const router = createRouter({
         return to.path === from.path ? undefined : { top: 0 }
     }
 })
+
+router.afterEach(to => applySeo(to.name))
 
 export default router

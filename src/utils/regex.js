@@ -1,6 +1,6 @@
 export function isCellphone(cellphone) {
 	//手機格式 正規則
-	return /^[09]{2}[0-9]{8}$/.test(cellphone);
+	return /^09\d{8}$/.test(cellphone);
 }
 
 export function isEmail(email) {

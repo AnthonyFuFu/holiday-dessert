@@ -13,22 +13,17 @@
     <div class="white-block">
       <div class="white-inside">
         <div class="white-left">
-          <img v-if="mainProductList[activeIndex] && mainProductList[activeIndex].PD_PICTURE"
-               :src="BACKEND_URL + '/' + mainProductList[activeIndex].PD_PICTURE"
-               :alt="mainProductList[activeIndex].PD_NAME" />
-          <img v-else src="/images/no-image.svg" alt="尚無圖片" />
+          <img :src="imageUrl(active && active.PD_PICTURE)" :alt="active ? active.PD_NAME : '尚無圖片'">
         </div>
         <div class="white-right">
           <div class="white-right-top">
-            <div v-for="(mainProduct, index) in mainProductList" :key="index"
-                 :class="['white-right-btn', activeIndex === index ? 'active' : '']"
-                 @click="setActive(index)">{{ mainProduct.PD_NAME }}</div>
+            <div v-for="(product, index) in products" :key="index" class="white-right-btn"
+                 :class="{ active: activeIndex === index }" @click="activeIndex = index">{{ product.PD_NAME }}</div>
           </div>
-          <div class="white-right-body" v-if="mainProductList.length > 0 && mainProductList[activeIndex]">
+          <div v-if="active" class="white-right-body">
             <div class="white-right-title">甜點描述</div>
             <div class="white-right-description">
-              <li v-for="(description, index) in split(mainProductList[activeIndex].PD_DESCRIPTION)"
-                  :key="index">{{ description }}</li>
+              <li v-for="(description, index) in descriptions" :key="index">{{ description }}</li>
             </div>
           </div>
         </div>
@@ -38,45 +33,30 @@
 </template>
 
 <script>
-import { BACKEND_URL } from '@/constants/Env'
 import { indexService } from '@/service/IndexService'
-import axios from 'axios'
+import { imageUrl } from '@/store/site'
 
 export default {
     name: 'MainProduct',
-    props: {
-        // 如果需要從父組件傳入數據，可以在這裡定義 props
-    },
     data() {
         return {
-            BACKEND_URL,
-            mainProductList: [],
+            products: [],
             activeIndex: 0
         }
     },
-    created() {
-        this.getMainProductList()
+    computed: {
+        active() {
+            return this.products[this.activeIndex] || null
+        },
+        descriptions() {
+            return this.active ? (this.active.PD_DESCRIPTION || '').split('\n') : []
+        }
     },
     methods: {
-        getMainProductList() {
-            axios.post(indexService.getMainProductList())
-                .then(response => {
-                    this.mainProductList = response.data.result
-                })
-                .catch(error => {
-                    console.error(error)
-                })
-        },
-        setActive(index) {
-            this.activeIndex = index
-        },
-        split(description) {
-            return description.split('\n')
-        }
+        imageUrl
+    },
+    async created() {
+        this.products = await indexService.getMainProductList()
     }
 }
 </script>
-
-<style scoped>
-/* 如果有特定於此組件的樣式，可以在這裡添加 */
-</style>

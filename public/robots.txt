@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://holiday-dessert.anthonyfu.duckdns.org/sitemap.xml

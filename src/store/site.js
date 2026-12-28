@@ -63,10 +63,13 @@ function signedOut() {
     site.chatOpen = false
 }
 
-/** 成功時回傳 result；失敗時丟出可以直接顯示的訊息，登入過期會先導向登入頁 */
-export async function api(path, data) {
+/**
+ * 成功時回傳 result；失敗時丟出可以直接顯示的訊息，登入過期會先導向登入頁。
+ * 沒有資料時預設用 GET，有資料時預設用 POST；修改與刪除請指定 'put'、'delete'
+ */
+export async function api(path, data, method = data === undefined ? 'get' : 'post') {
     try {
-        const response = await (data === undefined ? window.axios.get(BACKEND_URL + path) : window.axios.post(BACKEND_URL + path, data))
+        const response = await window.axios({ url: BACKEND_URL + path, method, data })
         return response.data.result
     } catch (error) {
         const response = error.response

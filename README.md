@@ -67,10 +67,10 @@ HolidayDessert Vue 是 [HolidayDessert](https://github.com/AnthonyFuFu/HolidayDe
 
 ### 🛒 購物（`views`）
 - 商品（`ProductsView`）、最新消息（`NewsView`）、購物說明（`GuideView`）
-- 購物車與結帳（`CartView`）：貨到付款、優惠券
+- 購物車與結帳（`CartView`）：貨到付款、優惠券、帶入常用收貨資訊
 
 ### 👤 會員（`views/member`）
-- 🗂️ 會員中心（`Center`）：個人資料、我的訂單、優惠券、修改密碼
+- 🗂️ 會員中心（`Center`）：個人資料、我的訂單、常用收貨資訊、優惠券、修改密碼
 - 🔑 登入（帳號密碼 / Google 第三方登入）
 - 📝 註冊（帳號、Email 重複檢查）
 - ✉️ Email 驗證與重新寄送驗證信
@@ -96,7 +96,8 @@ src/
 ├── css/                 # 各頁面樣式
 ├── layouts/             # MainLayout（前台）、MemberLayout（會員頁）
 ├── router/              # Vue Router 設定（base: /）
-├── service/             # 依功能組合 API 網址（Index、Register、Verification、ChatRoom）
+├── composables/         # 可以共用的畫面邏輯（視窗寬度）
+├── service/             # 依功能呼叫後端 API（Index、Member、ChatRoom）
 ├── store/               # site.js：導覽列、購物車、會員與客服的共用狀態
 ├── utils/               # 通知（SweetAlert）、表單驗證
 └── views/               # 頁面（首頁、商品、消息、說明、購物車、會員）

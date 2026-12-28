@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="">
+<html lang="zh-Hant">
 
 <head>
   <meta charset="utf-8">
@@ -7,9 +7,22 @@
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <link rel="icon" href="<%= BASE_URL %>favicon.ico">
-  <title>
-    <%= htmlWebpackPlugin.options.title %>
-  </title>
+  <!-- 首頁的 SEO；其他頁由 src/utils/seo.js 依 src/constants/seo.js 更新 -->
+  <title>假日甜點 HolidayDessert｜可麗露、蛋糕、馬卡龍線上訂購</title>
+  <meta name="description" content="假日甜點是只營業於假日的神秘小店，提供可麗露、蛋糕、馬卡龍與杯子甜點。線上訂購，可宅配到府或超商取貨，貨到付款。">
+  <meta name="keywords" content="假日甜點,HolidayDessert,甜點,可麗露,蛋糕,馬卡龍,杯子甜點,甜點禮盒,甜點宅配,桃園甜點,楊梅甜點">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://holiday-dessert.anthonyfu.duckdns.org/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="假日甜點">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="假日甜點 HolidayDessert｜可麗露、蛋糕、馬卡龍線上訂購">
+  <meta property="og:description" content="假日甜點是只營業於假日的神秘小店，提供可麗露、蛋糕、馬卡龍與杯子甜點。線上訂購，可宅配到府或超商取貨，貨到付款。">
+  <meta property="og:url" content="https://holiday-dessert.anthonyfu.duckdns.org/">
+  <meta property="og:image" content="https://holiday-dessert.anthonyfu.duckdns.org/front/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css?family=Roboto:400,700&subset=latin,cyrillic-ext" rel="stylesheet" type="text/css">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" type="text/css">
@@ -19,7 +32,7 @@
 
 <body>
   <noscript>
-    <strong>We're sorry but <%= htmlWebpackPlugin.options.title %> doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
+    <strong>請開啟瀏覽器的 JavaScript 功能，才能使用本站。</strong>
   </noscript>
   <div id="app"></div>
   <!-- JavaScript Libraries -->

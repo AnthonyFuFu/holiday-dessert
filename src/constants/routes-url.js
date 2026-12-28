@@ -13,5 +13,7 @@ const ROUTE_URL = {
     REGISTER: 'register',
     VERIFICATION: 'verification',
     VERIFICATION_SUCCESS: 'verificationSuccess',
+    FORGET_PASSWORD: 'forget-password',
+    RESET_PASSWORD: 'reset-password',
 }
 export default ROUTE_URL;
