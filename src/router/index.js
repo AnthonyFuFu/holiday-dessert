@@ -17,6 +17,30 @@ const routes = [
                 name: 'index',
                 component: () =>
                     import ('@/views/IndexView.vue')
+            },
+            {
+                path: ROUTE_URL.PRODUCTS,
+                name: 'products',
+                component: () =>
+                    import ('@/views/ProductsView.vue')
+            },
+            {
+                path: ROUTE_URL.NEWS,
+                name: 'news',
+                component: () =>
+                    import ('@/views/NewsView.vue')
+            },
+            {
+                path: ROUTE_URL.GUIDE,
+                name: 'guide',
+                component: () =>
+                    import ('@/views/GuideView.vue')
+            },
+            {
+                path: ROUTE_URL.CART,
+                name: 'cart',
+                component: () =>
+                    import ('@/views/CartView.vue')
             }
         ]
     },
@@ -50,16 +74,42 @@ const routes = [
                 name: 'verificationSuccess',
                 component: () =>
                     import ('@/views/member/VerificationSuccess.vue')
+            },
+            {
+                path: ROUTE_URL.CENTER,
+                name: 'center',
+                component: () =>
+                    import ('@/views/member/Center.vue')
             }
         ]
     }
 ]
 
+// 頁面是點選後才載入的，等目標出現再捲動；位置由 CSS 的 scroll-margin-top 避開導覽列
+function waitForElement(selector, tries = 20) {
+    return new Promise(resolve => {
+        const el = document.querySelector(selector)
+        if (el) {
+            el.scrollIntoView()
+            resolve()
+        } else if (tries > 0) {
+            setTimeout(() => resolve(waitForElement(selector, tries - 1)), 100)
+        } else {
+            resolve()
+        }
+    })
+}
+
 const router = createRouter({
     // history: createWebHistory(process.env.BASE_URL),
     // CI 部署 GitHub Pages 時由 VUE_APP_ROUTER_BASE 指定子路徑；本機與正式環境為根目錄 /
     history: createWebHistory(process.env.VUE_APP_ROUTER_BASE || '/'),
-    routes
+    routes,
+    scrollBehavior(to, from, savedPosition) {
+        if (savedPosition) return savedPosition
+        if (to.hash) return waitForElement(to.hash)
+        return to.path === from.path ? undefined : { top: 0 }
+    }
 })
 
 export default router

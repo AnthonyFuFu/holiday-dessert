@@ -1,137 +1,197 @@
 <template>
-    <header class="header">
-        <div class="header-layout">
-            <nav id="nav" class="nav">
-                <div class="nav-bar">
-                    <div class="mobile-nav-bar">
-                        <div class="hamburger">
-                            <div class="bar"></div>
-                            <div class="bar"></div>
-                            <div class="bar"></div>
+    <header class="hd-header" @keydown.esc="closeAll">
+        <div class="hd-bar">
+            <button type="button" class="hd-burger" :class="{ open: drawer }" :aria-expanded="String(drawer)" aria-controls="hd-nav" aria-label="主選單" @click="toggleDrawer"><i></i><i></i><i></i></button>
+            <router-link to="/index" class="hd-logo"><img src="/images/logo.svg" alt="假日甜點首頁"></router-link>
+            <nav id="hd-nav" class="hd-nav" :class="{ open: drawer }" aria-label="主選單">
+                <router-link to="/news" class="hd-link" :class="{ current: isCurrent('/news') }">最新消息</router-link>
+                <div v-for="menu in menus" :key="menu.key" class="hd-item" :class="{ open: opened === menu.key }" @pointerenter="hover(menu.key, $event)" @pointerleave="leave" @focusout="blur">
+                    <button type="button" class="hd-link" :class="{ current: isCurrent(menu.path) }" :aria-expanded="String(opened === menu.key)" @click="toggle(menu.key)">{{ menu.name }}<i class="material-icons" aria-hidden="true">expand_more</i></button>
+                    <div class="hd-menu">
+                        <div v-for="item in menu.items" :key="item.name">
+                            <router-link v-if="item.to" :to="item.to" class="hd-menu-link" @click="closeAll">{{ item.name }}</router-link>
+                            <a v-else-if="item.href" :href="item.href" :target="item.blank ? '_blank' : null" rel="noopener" class="hd-menu-link"><i class="material-icons" aria-hidden="true">{{ item.icon }}</i>{{ item.name }}</a>
+                            <button v-else type="button" class="hd-menu-link" @click="chat"><i class="material-icons" aria-hidden="true">{{ item.icon }}</i>{{ item.name }}</button>
                         </div>
                     </div>
-                    <ul class="logo">
-                        <li>
-                            <router-link to="/index">
-                                <img src="/images/logo.svg" alt="HolidayDessertLogo">
-                            </router-link>
-                        </li>
-                    </ul>
-                    <ul class="news">
-                        <li>最新消息</li>
-                    </ul>
-                    <ul class="shop">
-                        <li>商品頁面</li>
-                        <li class="shop_bar">
-                            <div><span>▶</span><a href="#">常溫甜點</a></div>
-                            <div><span>▶</span><a href="#">冷藏甜點</a></div>
-                            <div><span>▶</span><a href="#">冷凍甜點</a></div>
-                            <div><span>▶</span><a href="#">禮盒專區</a></div>
-                        </li>
-                    </ul>
-                    <ul class="contact">
-                        <li>聯繫我們</li>
-                        <li class="contact_bar">
-                            <div><span>▶</span><a href="#">臉書</a></div>
-                            <div><span>▶</span><a href="#">IG</a></div>
-                            <div><span>▶</span><a href="#">電話</a></div>
-                            <div><span>▶</span><a href="#">信箱</a></div>
-                        </li>
-                    </ul>
-                    <ul class="QA">
-                        <li>QA</li>
-                        <li class="QA_bar">
-                            <div><span>▶</span><a href="#">訂購方式</a></div>
-                            <div><span>▶</span><a href="#">宅配說明</a></div>
-                        </li>
-                    </ul>
-                    <ul class="notify-cart">
-                        <li><a href="javascript:void(0);"><i class="material-icons">notifications</i></a></li>
-                        <li><a href="javascript:void(0);"><i class="material-icons">shopping_cart</i></a></li>
-                    </ul>
-                    <ul class="sign">
-                        <li v-if="!memberSession"><router-link to="/member/login" class="sign_in"><span>登入</span></router-link></li>
-                        <li v-else><a href="javascript:void(0);" class="sign_in" @click="logout"><span>登出</span></a>
-                        </li>
-                    </ul>
                 </div>
             </nav>
+            <div class="hd-tools">
+                <button type="button" class="hd-tool" :aria-expanded="String(searching)" aria-label="搜尋商品" @click="toggleSearch"><i class="material-icons">search</i></button>
+                <div class="hd-item" :class="{ open: opened === 'news' }" @pointerenter="hover('news', $event)" @pointerleave="leave" @focusout="blur">
+                    <button type="button" class="hd-tool" :aria-expanded="String(opened === 'news')" :aria-label="hasUnseenNews ? '最新消息，有新的內容' : '最新消息'" @click="toggle('news')"><i class="material-icons">notifications</i><span v-if="hasUnseenNews" class="hd-dot"></span></button>
+                    <div class="hd-menu right hd-news">
+                        <div v-if="!site.news.length" class="hd-empty">目前沒有新消息</div>
+                        <router-link v-for="item in latestNews" :key="item.NEWS_ID" :to="'/news#news-' + item.NEWS_ID" class="hd-menu-link" @click="closeAll"><b>{{ item.NEWS_NAME }}</b><small>{{ item.NEWS_START }}　{{ item.NEWS_CONTENT }}</small></router-link>
+                        <router-link v-if="site.news.length" to="/news" class="hd-menu-link" @click="closeAll">查看全部消息</router-link>
+                    </div>
+                </div>
+                <router-link to="/cart" class="hd-tool" :aria-label="'購物車，' + cartCount + ' 件商品'"><i class="material-icons">shopping_cart</i><span v-if="cartCount" class="hd-count">{{ cartCount > 99 ? '99+' : cartCount }}</span></router-link>
+                <div v-if="site.member" class="hd-item" :class="{ open: opened === 'member' }" @pointerenter="hover('member', $event)" @pointerleave="leave" @focusout="blur">
+                    <button type="button" class="hd-account" :aria-expanded="String(opened === 'member')" :aria-label="'會員選單，' + site.member.memName" @click="toggle('member')"><span class="hd-avatar">{{ site.member.memName.charAt(0) }}</span><span class="hd-name">{{ site.member.memName }}</span></button>
+                    <div class="hd-menu right">
+                        <router-link v-for="item in memberMenu" :key="item.to" :to="item.to" class="hd-menu-link" @click="closeAll"><i class="material-icons" aria-hidden="true">{{ item.icon }}</i>{{ item.name }}</router-link>
+                        <button type="button" class="hd-menu-link" @click="signOut"><i class="material-icons" aria-hidden="true">logout</i>登出</button>
+                    </div>
+                </div>
+                <button v-else-if="site.ready" type="button" class="hd-login" aria-label="登入" @click="login"><i class="material-icons" aria-hidden="true">person</i><span>登入</span></button>
+            </div>
         </div>
+        <div v-if="searching" class="hd-search">
+            <form role="search" @submit.prevent="search">
+                <input ref="keyword" v-model="keyword" type="search" maxlength="30" placeholder="想找什麼甜點？" aria-label="搜尋商品">
+                <button type="submit">搜尋</button>
+            </form>
+        </div>
+        <div v-if="drawer" class="hd-overlay" @click="closeAll"></div>
+        <div v-if="site.toast" class="hd-toast" :class="{ error: site.toast.error }" role="status">{{ site.toast.text }}</div>
     </header>
 </template>
 
 <script>
-import { indexService } from '@/service/IndexService';
-import { getSession, removeSession } from '@/utils/storage';
-import { warning } from '@/utils/notification';
-import'@/css/header.css';
+import { site, go, currentPath, loginPath, logout, openChat, markNewsSeen } from '@/store/site'
+import '@/css/header.css'
 
 export default {
     name: 'Header',
     data() {
         return {
-            memberSession: null,
-            memberData: {
-                memId: '',
-                memName: '',
-                memAccount: '',
-                memEmail: '',
-                memPassword: '',
-                memGender: '',
-                memPhone: '',
-                memAddress: '',
-                memBirthday: '',
-                memStatus: '',
-                memVerificationStatus: '',
-                memVerificationCode: '',
-                memGoogleUid: ''
-            }
-        };
+            site,
+            opened: '',       // 展開中的下拉選單
+            byHover: false,   // 是滑鼠移入展開的：接著點一下不收合
+            drawer: false,    // 手機版的側邊選單
+            searching: false,
+            keyword: ''
+        }
+    },
+    computed: {
+        menus() {
+            return [
+                {
+                    key: 'shop', name: '商品', path: '/products',
+                    items: [{ name: '全部商品', to: '/products' }].concat(this.site.categories.map(item => ({ name: item.PDC_NAME, to: '/products?category=' + item.PDC_ID })))
+                },
+                {
+                    key: 'guide', name: '購物說明', path: '/guide',
+                    items: [{ name: '訂購方式', to: '/guide#order' }, { name: '付款與配送', to: '/guide#delivery' }]
+                },
+                {
+                    key: 'contact', name: '聯絡我們', path: '',
+                    items: [
+                        { name: '線上客服', icon: 'chat' },
+                        { name: '留言給我們', to: '/index#contactForm' },
+                        { name: '(03)4782389', icon: 'call', href: 'tel:034782389' },
+                        { name: 'holidaydessert@gmail.com', icon: 'mail', href: 'mailto:holidaydessert@gmail.com' },
+                        { name: '門市地圖', icon: 'place', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('桃園市平鎮區建銘路一段5號'), blank: true }
+                    ]
+                }
+            ]
+        },
+        memberMenu() {
+            return [
+                { name: '個人資料', icon: 'person', to: '/member/center?tab=profile' },
+                { name: '我的訂單', icon: 'receipt_long', to: '/member/center?tab=orders' },
+                { name: '優惠券', icon: 'local_offer', to: '/member/center?tab=coupons' },
+                { name: '修改密碼', icon: 'lock', to: '/member/center?tab=password' }
+            ]
+        },
+        latestNews() {
+            return this.site.news.slice(0, 4)
+        },
+        hasUnseenNews() {
+            return this.site.news.some(item => item.NEWS_ID > this.site.newsSeen)
+        },
+        cartCount() {
+            return this.site.cart ? this.site.cart.count : 0
+        }
+    },
+    watch: {
+        drawer(open) {
+            document.body.classList.toggle('hd-lock', open)
+        },
+        $route() {
+            this.closeAll()
+        }
     },
     methods: {
-        logout() {
-            axios
-                .post(indexService.logout())
-                .then((response) => {
-                    if (response.data.STATUS === 'N') {
-                        warning(response.data.MSG);
-                    } else {
-                        removeSession('memberSession');
-                        this.memberSession = null;
-                        this.$router.push('/index');
-                    }
-                })
-                .catch((error) => {
-                    console.error(error);
-                    warning('執行失敗');
-                });
+        isCurrent(path) {
+            return path !== '' && currentPath() === path
         },
-        loadMemberSession() {
-            const memberSession = getSession('memberSession');
-            if (memberSession) {
-                this.updateSession(memberSession);
+        show(key) {
+            clearTimeout(this.leaveTimer)
+            this.opened = key
+            if (key === 'news') markNewsSeen()
+        },
+        // 只有滑鼠才用移入展開；觸控與鍵盤用點選。側邊選單是上下排列，移入展開會讓項目跳動
+        hover(key, event) {
+            if (event.pointerType !== 'mouse' || this.drawer) return
+            if (this.opened !== key) this.byHover = true
+            this.show(key)
+        },
+        leave(event) {
+            if (event.pointerType !== 'mouse' || this.drawer) return
+            this.leaveTimer = setTimeout(() => { this.opened = '' }, 180)
+        },
+        toggle(key) {
+            if (this.opened === key && !this.byHover) {
+                this.opened = ''
+            } else {
+                this.byHover = false
+                this.show(key)
             }
         },
-        updateSession(memberSession) {
-            this.memberSession = memberSession;
-            Object.assign(this.memberData, memberSession);
+        // 用 Tab 鍵離開選單時收合。側邊選單不處理：按下另一項時若先收合，那一項會移位而點不到
+        blur(event) {
+            if (this.drawer) return
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) this.opened = ''
+        },
+        closeAll() {
+            this.opened = ''
+            this.drawer = false
+            this.searching = false
+        },
+        toggleDrawer() {
+            const open = !this.drawer
+            this.closeAll()
+            this.drawer = open
+        },
+        toggleSearch() {
+            const open = !this.searching
+            this.closeAll()
+            this.searching = open
+            if (open) this.$nextTick(() => this.$refs.keyword.focus())
+        },
+        search() {
+            this.closeAll()
+            go('/products?q=' + encodeURIComponent(this.keyword.trim()))
+        },
+        chat() {
+            this.closeAll()
+            openChat()
+        },
+        login() {
+            go(loginPath())
+        },
+        signOut() {
+            this.closeAll()
+            logout()
+        },
+        clickOutside(event) {
+            if (!this.$el.contains(event.target)) this.closeAll()
+        },
+        // 畫面拉寬後側邊選單不存在，要解除鎖定捲動
+        resized() {
+            if (window.innerWidth > 960) this.drawer = false
         }
     },
     mounted() {
-        const urlParams = new URLSearchParams(window.location.search);
-		if (urlParams.get('googleLogin') === 'true') {
-			history.replaceState(null, '', window.location.pathname);
-			axios.get(indexService.googleLogin())
-				.then(response => {
-					if (response.data.STATUS === 'GLY') {
-						localStorage.setItem('memberSession', JSON.stringify(response.data.memberSession));
-						this.updateSession(response.data.memberSession);
-					}
-				})
-				.catch(error => console.log(error));
-		} else {
-			this.loadMemberSession();
-		}
+        document.addEventListener('pointerdown', this.clickOutside)
+        window.addEventListener('resize', this.resized)
+    },
+    beforeUnmount() {
+        document.body.classList.remove('hd-lock')
+        document.removeEventListener('pointerdown', this.clickOutside)
+        window.removeEventListener('resize', this.resized)
     }
 }
 </script>

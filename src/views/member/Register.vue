@@ -53,7 +53,6 @@
 <script>
 import { isCellphone, isEmail } from '@/utils/regex';
 import { warning } from '@/utils/notification';
-import { getSession } from '@/utils/storage';
 import { registerService } from '@/service/RegisterService'
 import '@/assets/plugins/sweetalert/sweetalert.css'
 import '@/assets/plugins/sweetalert/sweetalert.min.js'
@@ -64,21 +63,11 @@ export default {
 	data() {
 		return {
 			// model 屬性
-			memId: '',
 			memName: '',
-			memAccount: '',
 			memEmail: '',
 			memPassword: '',
-			memGender: '',
 			memPhone: '',
-			memAddress: '',
-			memBirthday: '',
-			memStatus: '',
-			memVerificationStatus: '',
-			memVerificationCode: '',
-			memGoogleUid: '',
 			// 其他屬性
-			memberSession: '',
       		passwordType: 'password',
       		agreePolicy: false
 		};
@@ -186,18 +175,8 @@ export default {
 				}
 			});
 		},
-		loadMemberSession() {
-			const memberSession = getSession('memberSession');
-			if (memberSession) {
-				this.updateSession(memberSession);
-			}
-		},
 		googleLogin() {
 			window.location.href = registerService.googleLogin();
-		},
-		updateSession(memberSession) {
-			this.memberSession = memberSession;
-			Object.assign(this.$data, memberSession);
 		},
 		passwordVision(isMouseDown){
 			// 切換密碼可視性
@@ -210,9 +189,6 @@ export default {
 		toggleAgree(){
 			this.agreePolicy = !this.agreePolicy;
 		},
-	},
-	mounted() {
-		this.loadMemberSession();
 	}
 }
 

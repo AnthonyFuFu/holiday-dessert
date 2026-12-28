@@ -18,6 +18,7 @@
           <div class="new-arrival-name">{{ newArrival.PD_NAME }}</div>
           <div class="new-arrival-price">${{ newArrival.PD_PRICE }}</div>
         </div>
+        <button type="button" class="hs-add" @click.stop="addToCart(newArrival.PD_ID)"><i class="material-icons">add_shopping_cart</i>加入購物車</button>
       </div>
     </div>
   </div>
@@ -27,6 +28,7 @@
 import { BACKEND_URL } from '@/constants/Env'
 import { indexService } from '@/service/IndexService'
 import axios from 'axios'
+import { addToCart } from '@/store/site'
 
 export default {
   name: 'NewArrival',
@@ -43,6 +45,7 @@ export default {
     this.getNewArrivalList()
   },
   methods: {
+    addToCart,
     getNewArrivalList() {
       axios.post(indexService.getNewArrivalList())
         .then(response => {

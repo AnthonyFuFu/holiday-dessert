@@ -59,17 +59,27 @@ HolidayDessert Vue 是 [HolidayDessert](https://github.com/AnthonyFuFu/HolidayDe
 - 🆕 新品上市（`NewArrival`）
 - 💬 顧客評論（`Comment`）
 - 📮 聯絡我們表單（`Form`）
-- 🎧 即時客服聊天室（`ChatRoom`）
+
+### 🧭 導覽列（`components/Header.vue`）
+- 下拉選單：滑鼠移入展開，觸控與鍵盤用點選；960px 以下改為側邊選單
+- 商品搜尋、最新消息、購物車數量、會員選單
+- 共用狀態與功能在 `store/site.js`；登入狀態以後端 session 為準，不存在瀏覽器
+
+### 🛒 購物（`views`）
+- 商品（`ProductsView`）、最新消息（`NewsView`）、購物說明（`GuideView`）
+- 購物車與結帳（`CartView`）：貨到付款、優惠券
 
 ### 👤 會員（`views/member`）
+- 🗂️ 會員中心（`Center`）：個人資料、我的訂單、優惠券、修改密碼
 - 🔑 登入（帳號密碼 / Google 第三方登入）
 - 📝 註冊（帳號、Email 重複檢查）
 - ✉️ Email 驗證與重新寄送驗證信
 
 ### 🎧 即時客服聊天室（`components/ChatRoom.vue`）
-- 登入後點擊右下角按鈕開啟；每位會員固定一間聊天室，第一次開啟時由後端建立
+- 每一頁都能從右下角按鈕或導覽列「聯絡我們」開啟，需要登入；每位會員固定一間聊天室，第一次開啟時由後端建立
 - 送出至 `/app/chat/{roomUrl}`，訂閱 `/topic/chat/{roomUrl}` 接收雙方訊息
 - 訊息由後端存檔成功後才廣播顯示；發送失敗會透過 `/user/queue/errors` 跳出提示
+- 斷線會自動重連並補齊訊息；收起時顯示未讀數
 
 ---
 
@@ -87,9 +97,9 @@ src/
 ├── layouts/             # MainLayout（前台）、MemberLayout（會員頁）
 ├── router/              # Vue Router 設定（base: /）
 ├── service/             # 依功能組合 API 網址（Index、Register、Verification、ChatRoom）
-├── store/               # Vuex
-├── utils/               # 通知（SweetAlert）、表單驗證、localStorage 工具
-└── views/               # 頁面（首頁、會員登入／註冊／驗證）
+├── store/               # site.js：導覽列、購物車、會員與客服的共用狀態
+├── utils/               # 通知（SweetAlert）、表單驗證
+└── views/               # 頁面（首頁、商品、消息、說明、購物車、會員）
 ```
 
 ---

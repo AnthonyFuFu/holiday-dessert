@@ -30,6 +30,18 @@ export const API_PATHS = {
   // ===== 重新寄送驗證信 =====
   RESEND_EMAIL:              '/member/reSendEmail',
 
+  // ===== 商店（導覽列、商品、購物車、會員中心）=====
+  SHOP_STATE:                '/shop/state',
+  PRODUCTS:                  '/shop/products',
+  CART_ADD:                  '/shop/cart/add',
+  CART_UPDATE:               '/shop/cart/update',
+  CART_REMOVE:               '/shop/cart/remove',
+  CHECKOUT:                  '/shop/checkout',
+  COUPONS:                   '/shop/coupons',
+  ORDERS:                    '/shop/orders',
+  PROFILE:                   '/shop/profile',
+  PASSWORD:                  '/shop/password',
+
   // ===== 聊天室相關 =====
   CHAT_ROOM:                 '/getChatRoom',
   GET_MESSAGE_BY_MEM:        '/getMessageByMem',

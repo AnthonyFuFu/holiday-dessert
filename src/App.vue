@@ -6,7 +6,24 @@
     <router-link to="/index">index</router-link>
   </nav> -->
   <router-view />
+  <ChatRoom />
 </template>
+
+<script>
+import ChatRoom from '@/components/ChatRoom.vue'
+import { loadSite } from '@/store/site'
+import '@/css/shop.css'
+
+export default {
+  name: 'App',
+  components: {
+    ChatRoom
+  },
+  created() {
+    loadSite()
+  }
+}
+</script>
 
 <style lang="scss">
 #app {

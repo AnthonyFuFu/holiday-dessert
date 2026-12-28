@@ -1,15 +1,14 @@
 <template>
-    <section class="banner-box">
+    <section class="banner-box home">
         <img class="banner-login" src="/images/banner-login.jpg" alt="banner">
     </section>
-    <main class="main">
+    <main class="main home">
         <MainProduct />
         <Popular />
         <NewArrival />
         <Comment />
     </main>
     <Form />
-    <ChatRoom />
 </template>
 
 <script>
@@ -21,7 +20,6 @@ import Popular from '@/components/Popular.vue'
 import NewArrival from '@/components/NewArrival.vue'
 import Comment from '@/components/Comment.vue'
 import Form from '@/components/Form.vue'
-import ChatRoom from '@/components/ChatRoom.vue'
 
 export default {
     name: 'IndexView',
@@ -30,8 +28,7 @@ export default {
         Popular,
         NewArrival,
         Comment,
-        Form,
-        ChatRoom
+        Form
     }
 }
 

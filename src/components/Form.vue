@@ -1,6 +1,6 @@
 <template>
   <section class="contact-us-section">
-    <form class="contact-us-area">
+    <form id="contactForm" class="contact-us-area">
       <div class="contact-information">
         <div class="contact-us-title">聯絡我們</div>
         <div class="contact-us-name">

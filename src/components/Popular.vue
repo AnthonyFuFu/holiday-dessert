@@ -17,6 +17,7 @@
                         <div class="popular-name">{{ popular.PD_NAME }}</div>
                         <div class="popular-price">${{ popular.PD_PRICE }}</div>
                     </div>
+                    <button type="button" class="hs-add" @click.stop="addToCart(popular.PD_ID)"><i class="material-icons">add_shopping_cart</i>加入購物車</button>
                 </div>
             </Slide>
 
@@ -31,6 +32,7 @@
 import { BACKEND_URL } from '@/constants/Env'
 import { indexService } from '@/service/IndexService'
 import axios from 'axios'
+import { addToCart } from '@/store/site'
 import { Carousel, Slide, Pagination } from 'vue3-carousel'
 import 'vue3-carousel/dist/carousel.css'
 
@@ -55,6 +57,7 @@ export default {
         window.removeEventListener('resize', this.handleResize);
     },
     methods: {
+        addToCart,
         getPopularList() {
             axios.post(indexService.getPopularList())
                 .then(response => {
