@@ -16,7 +16,7 @@
           <img v-if="mainProductList[activeIndex] && mainProductList[activeIndex].PD_PICTURE"
                :src="BACKEND_URL + '/' + mainProductList[activeIndex].PD_PICTURE"
                :alt="mainProductList[activeIndex].PD_NAME" />
-          <img v-else src="/images/dessert1.jpg" />
+          <img v-else src="/images/no-image.svg" alt="尚無圖片" />
         </div>
         <div class="white-right">
           <div class="white-right-top">
@@ -30,7 +30,6 @@
               <li v-for="(description, index) in split(mainProductList[activeIndex].PD_DESCRIPTION)"
                   :key="index">{{ description }}</li>
             </div>
-            <button type="button" class="hs-add" @click.stop="addToCart(mainProductList[activeIndex].PD_ID)"><i class="material-icons">add_shopping_cart</i>加入購物車</button>
           </div>
         </div>
       </div>
@@ -42,7 +41,6 @@
 import { BACKEND_URL } from '@/constants/Env'
 import { indexService } from '@/service/IndexService'
 import axios from 'axios'
-import { addToCart } from '@/store/site'
 
 export default {
     name: 'MainProduct',
@@ -60,7 +58,6 @@ export default {
         this.getMainProductList()
     },
     methods: {
-        addToCart,
         getMainProductList() {
             axios.post(indexService.getMainProductList())
                 .then(response => {

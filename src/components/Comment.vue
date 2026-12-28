@@ -14,7 +14,7 @@
                         <div class="commenter-images">
                             <img v-if="comment.CMT_PICTURE" :src="BACKEND_URL + '/' + comment.CMT_PICTURE"
                                 :alt="comment.CMT_CONTENT" />
-                            <img v-else src="/images/carousel-images1.jpg" />
+                            <img v-else src="/images/no-avatar.svg" alt="" />
                         </div>
                         <div class="commenter-details">
                             <div class="commenter-name">{{ comment.CMT_CREATE_BY }}</div>
@@ -33,7 +33,7 @@
                     <div class="commenter-images">
                         <img v-if="comment.CMT_PICTURE" :src="BACKEND_URL + '/' + comment.CMT_PICTURE"
                             :alt="comment.CMT_CONTENT" />
-                        <img v-else src="/images/carousel-images1.jpg" />
+                        <img v-else src="/images/no-avatar.svg" alt="" />
                     </div>
                     <div class="commenter-details">
                         <div class="commenter-name">{{ comment.CMT_CREATE_BY }}</div>

@@ -54,7 +54,7 @@ export function query(name) {
 }
 
 export function imageUrl(picture) {
-    return picture ? BACKEND_URL + '/' + picture : '/images/carousel-images1.jpg'
+    return picture ? BACKEND_URL + '/' + picture : '/images/no-image.svg'
 }
 
 function signedOut() {

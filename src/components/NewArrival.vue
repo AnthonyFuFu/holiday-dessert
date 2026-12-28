@@ -12,13 +12,12 @@
             :src="BACKEND_URL + '/' + newArrival.PD_PICTURE"
             :alt="newArrival.PD_NAME"
           />
-          <img v-else src="/images/carousel-images1.jpg" />
+          <img v-else src="/images/no-image.svg" alt="尚無圖片" />
         </div>
         <div class="new-arrival-info">
-          <div class="new-arrival-name">{{ newArrival.PD_NAME }}</div>
+          <div class="new-arrival-name"><router-link class="product-link" :to="{ path: '/products', query: { q: newArrival.PD_NAME } }">{{ newArrival.PD_NAME }}</router-link></div>
           <div class="new-arrival-price">${{ newArrival.PD_PRICE }}</div>
         </div>
-        <button type="button" class="hs-add" @click.stop="addToCart(newArrival.PD_ID)"><i class="material-icons">add_shopping_cart</i>加入購物車</button>
       </div>
     </div>
   </div>
@@ -28,7 +27,6 @@
 import { BACKEND_URL } from '@/constants/Env'
 import { indexService } from '@/service/IndexService'
 import axios from 'axios'
-import { addToCart } from '@/store/site'
 
 export default {
   name: 'NewArrival',
@@ -45,7 +43,6 @@ export default {
     this.getNewArrivalList()
   },
   methods: {
-    addToCart,
     getNewArrivalList() {
       axios.post(indexService.getNewArrivalList())
         .then(response => {
