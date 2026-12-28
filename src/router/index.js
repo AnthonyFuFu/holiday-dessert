@@ -95,6 +95,17 @@ const routes = [
                     import ('@/views/member/Center.vue')
             }
         ]
+    },
+    {
+        // 其他網址都顯示「找不到頁面」
+        path: '/:pathMatch(.*)*',
+        component: MemberLayout,
+        children: [{
+            path: '',
+            name: 'notFound',
+            component: () =>
+                import ('@/views/NotFound.vue')
+        }]
     }
 ]
 

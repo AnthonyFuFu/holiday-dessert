@@ -14,5 +14,6 @@ export const SEO = {
     verification: { title: '信箱驗證｜假日甜點' },
     verificationSuccess: { title: '信箱驗證成功｜假日甜點' },
     forgetPassword: { title: '忘記密碼｜假日甜點' },
-    resetPassword: { title: '重設密碼｜假日甜點' }
+    resetPassword: { title: '重設密碼｜假日甜點' },
+    notFound: { title: '找不到頁面｜假日甜點' }
 }
