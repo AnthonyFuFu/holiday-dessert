@@ -2,6 +2,27 @@
 
 Vue 3、Vue Router 4、Vue CLI 5 的單頁網站，資料全部來自後端專案 `HolidayDessert`（Spring Boot，大小寫不同）。功能說明見 `README.md`。
 
+## 開發憲法
+
+- 版型決定位置，頁面（`views/`）組合內容，元件負責呈現，`store/` 與 `service/` 負責資料。一個檔案只做其中一件事。
+- 這是純瀏覽器產生（CSR）的單頁網站。需要被搜尋的內容以 Java 版前台為準，不在這裡加 SSR。
+- 每個會讀取資料的畫面都要處理四種狀態：載入中、沒有資料、失敗、成功。四種都要實際看過。
+- 規範互相衝突時的順序：安全與資料正確、使用者能不能用（含無障礙）、效能、寫法一致。
+- 先用最簡單的做法。同樣的東西出現第二次才抽共用，真的有多種做法才用設計模式。
+- 新寫的程式必須符合規範。各份規範最後的「尚未達到」是舊程式的落差：改到那裡時提出來，由使用者決定要不要一起改；補好後刪掉那一行。
+
+各主題的規範，改到相關檔案時會自動載入；設計新功能前，先讀相關的幾份：
+
+- `.claude/rules/architecture.md`：系統設計：分層與資料流
+- `.claude/rules/components.md`：元件化與版型分離
+- `.claude/rules/rendering.md`：SPA 與渲染方式
+- `.claude/rules/performance.md`：程式碼分割、懶載入與效能
+- `.claude/rules/state.md`：狀態管理
+- `.claude/rules/errors.md`：錯誤邊界與錯誤處理
+- `.claude/rules/responsive.md`：響應式設計與版面
+- `.claude/rules/accessibility.md`：無障礙設計
+- `.claude/rules/seo.md`：SEO 與 Meta 管理
+
 ## 指令
 
 - 安裝：`npm ci`
@@ -19,17 +40,3 @@ Vue 3、Vue Router 4、Vue CLI 5 的單頁網站，資料全部來自後端專�
 
 - 前台功能要兩邊一起改：這裡的 `src/views/` 與 `src/store/site.js`，對應 `HolidayDessert` 的 `static/` 頁面與 `static/front/js/site.js`。
 - `src/css/` 的 `header`、`chat`、`shop`、`index`、`login` 五個檔案與 Java 專案的 `static/front/css/` 內容相同（`index`、`login` 只差換行格式），改一邊就要改另一邊。
-
-## 程式慣例
-
-- 後端路徑只寫在 `src/constants/Env.js` 的 `API_PATHS`，前端路由只寫在 `src/constants/routes-url.js`。
-- 呼叫後端用 `store/site.js` 的 `api()` 或 `src/service/` 的函式，會處理錯誤訊息與登入過期；元件不要直接用 axios。
-- 導覽列、購物車、會員與客服的共用狀態放在 `store/site.js`（`reactive`），新功能不要另外加 Vuex 模組。
-- 登入狀態以後端 session 為準，會員資料不能存進 `localStorage`。
-- 元件沿用現有的 Options API 寫法。
-- jQuery、axios、SockJS、STOMP 由 `public/index.html` 以 CDN 載入成全域變數；換版本時要一起更新 `integrity`。
-- `src/assets/plugins/` 是第三方程式，不要修改或整理。
-
-## 畫面
-
-改畫面要在 1440、768、375 寬度各看一次，確認對齊且沒有橫向捲動；導覽列在 960px 以下會變成側邊選單，兩種都要檢查。介面不新增 emoji。
